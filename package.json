@@ -12,7 +12,7 @@
     "express": "^5.3.0"
   },
   "devDependencies": {
-    "@apidevtools/swagger-parser": "^13.1.0",
+    "@apidevtools/swagger-parser": "^10.1.1",
     "@eslint/js": "^9.39.5",
     "@pact-foundation/pact": "^17.1.4",
     "@pact-foundation/pact-cli": "^19.0.1",
@@ -30,8 +30,7 @@
     "ts-jest": "^29.4.15",
     "tsx": "^4.23.15",
     "typescript": "5.9",
-    "typescript-eslint": "^8.75.0",
-    "yaml": "^2.9.1"
+    "typescript-eslint": "^8.75.0"
   },
   "scripts": {
     "start:products": "tsx src/products-api/server.ts",
@@ -41,7 +40,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test:unit": "jest --selectProjects unit",
-    "test": "npm run test:unit && npm run test:contract",
+    "test": "npm run test:unit && npm run test:contract && npm run test:openapi",
     "test:contract:consumer": "jest --selectProjects consumer-contract --runInBand",
     "test:contract:provider": "jest --selectProjects provider-contract --runInBand",
     "test:contract": "npm run test:contract:consumer && npm run test:contract:provider",
@@ -51,6 +50,7 @@
     "pact:verify": "bash scripts/pact-broker.sh verify",
     "pact:can-i-deploy": "bash scripts/pact-broker.sh can-i-deploy",
     "pact:record-deployment": "bash scripts/pact-broker.sh record-deployment",
-    "demo:breaking-change": "bash scripts/demo-breaking-change.sh"
+    "demo:breaking-change": "bash scripts/demo-breaking-change.sh",
+    "test:openapi": "jest --selectProjects openapi"
   }
 }
