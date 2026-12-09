@@ -44,6 +44,13 @@
     "test": "npm run test:unit && npm run test:contract",
     "test:contract:consumer": "jest --selectProjects consumer-contract --runInBand",
     "test:contract:provider": "jest --selectProjects provider-contract --runInBand",
-    "test:contract": "npm run test:contract:consumer && npm run test:contract:provider"
+    "test:contract": "npm run test:contract:consumer && npm run test:contract:provider",
+    "broker:up": "docker compose up -d && bash scripts/pact-broker.sh wait",
+    "broker:down": "docker compose down -v",
+    "pact:publish": "bash scripts/pact-broker.sh publish",
+    "pact:verify": "bash scripts/pact-broker.sh verify",
+    "pact:can-i-deploy": "bash scripts/pact-broker.sh can-i-deploy",
+    "pact:record-deployment": "bash scripts/pact-broker.sh record-deployment",
+    "demo:breaking-change": "bash scripts/demo-breaking-change.sh"
   }
 }
