@@ -29,7 +29,7 @@ describe('web-bff -> products-api contract', () => {
       .willRespondWith(200, (b) =>
         b
           .headers({
-            'Content-Type': regex(/^application\/json/, 'application/json; charset=utf-8'),
+            'Content-Type': regex(/^application\/json(;.*)?$/, 'application/json; charset=utf-8'),
           })
           .jsonBody(like(productShape)),
       )
