@@ -41,7 +41,9 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test:unit": "jest --selectProjects unit",
-    "test": "npm run test:unit && npm run test:contract:consumer",
-    "test:contract:consumer": "jest --selectProjects consumer-contract --runInBand"
+    "test": "npm run test:unit && npm run test:contract",
+    "test:contract:consumer": "jest --selectProjects consumer-contract --runInBand",
+    "test:contract:provider": "jest --selectProjects provider-contract --runInBand",
+    "test:contract": "npm run test:contract:consumer && npm run test:contract:provider"
   }
 }

@@ -87,16 +87,14 @@ describe('web-bff -> orders-api contract (HTTP)', () => {
       .given('orders can be created')
       .uponReceiving('a request to create an order')
       .withRequest('POST', '/orders', (b) =>
-        b
-          .headers({ ...bearer(HAPPY_TOKEN), 'Content-Type': 'application/json' })
-          .jsonBody({
-            userId: integer(7),
-            items: eachLike({
-              productId: integer(1),
-              quantity: integer(2),
-              unitPrice: decimal(89.99),
-            }),
+        b.headers({ ...bearer(HAPPY_TOKEN), 'Content-Type': 'application/json' }).jsonBody({
+          userId: integer(7),
+          items: eachLike({
+            productId: integer(1),
+            quantity: integer(2),
+            unitPrice: decimal(89.99),
           }),
+        }),
       )
       .willRespondWith(201, (b) =>
         b
