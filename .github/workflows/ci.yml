@@ -55,3 +55,81 @@ jobs:
           name: pacts
           path: pacts/
       - run: npm run test:contract:provider
+
+  pact-broker-pipeline:
+    name: Pact Broker pipeline (publish, verify, can-i-deploy)
+    runs-on: ubuntu-latest
+    env:
+      PACT_BROKER_BASE_URL: http://localhost:9292
+      APP_VERSION: ${{ github.event.pull_request.head.sha || github.sha }}
+      APP_BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Start a local Pact Broker (docker compose)
+        run: |
+          docker compose up -d
+          scripts/pact-broker.sh wait
+
+      - name: 1. Consumer tests (create pacts)
+        run: npm run test:contract:consumer
+
+      - name: 2. Publish pacts to the broker
+        run: scripts/pact-broker.sh publish
+
+      - name: 3. Provider verification (results go to the broker)
+        run: scripts/pact-broker.sh verify
+
+      # The broker in CI is new for every run, so "production" starts empty.
+      # We check and record the providers first, like a production that already runs them.
+      - name: 4. can-i-deploy products-api and orders-api
+        run: |
+          scripts/pact-broker.sh can-i-deploy products-api production
+          scripts/pact-broker.sh can-i-deploy orders-api production
+
+      - name: 5. record-deployment of the providers
+        run: |
+          scripts/pact-broker.sh record-deployment products-api production
+          scripts/pact-broker.sh record-deployment orders-api production
+
+      - name: 6. can-i-deploy web-bff (needs verified pacts with deployed providers)
+        run: scripts/pact-broker.sh can-i-deploy web-bff production
+
+      - name: 7. record-deployment of web-bff
+        run: scripts/pact-broker.sh record-deployment web-bff production
+
+      - name: Broker logs (on failure)
+        if: failure()
+        run: docker compose logs --no-color pact-broker | tail -100
+
+      - name: Stop the broker
+        if: always()
+        run: docker compose down -v
+
+  breaking-change-demo:
+    name: Breaking change demo (can-i-deploy must block it)
+    runs-on: ubuntu-latest
+    env:
+      PACT_BROKER_BASE_URL: http://localhost:9292
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start a local Pact Broker (docker compose)
+        run: docker compose up -d
+      - name: Run the breaking change scenario
+        run: npm run demo:breaking-change
+      - name: Broker logs (on failure)
+        if: failure()
+        run: docker compose logs --no-color pact-broker | tail -100
+      - name: Stop the broker
+        if: always()
+        run: docker compose down -v

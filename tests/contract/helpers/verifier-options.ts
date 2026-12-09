@@ -18,8 +18,11 @@ export function pactSourceOptions(provider: string): Partial<VerifierOptions> {
   }
   return {
     pactBrokerUrl: brokerUrl,
-    pactBrokerUsername: process.env.PACT_BROKER_USERNAME,
-    pactBrokerPassword: process.env.PACT_BROKER_PASSWORD,
+    // Only set credentials when they exist (a local broker has none).
+    ...(process.env.PACT_BROKER_USERNAME && {
+      pactBrokerUsername: process.env.PACT_BROKER_USERNAME,
+      pactBrokerPassword: process.env.PACT_BROKER_PASSWORD,
+    }),
     consumerVersionSelectors: [
       { mainBranch: true },
       { matchingBranch: true },
